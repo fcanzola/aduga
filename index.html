@@ -618,18 +618,18 @@
             <p class="eyebrow label reveal">Tienda</p>
             <h2 class="display h-lg reveal" id="shop-title">Para compartir. O no.</h2>
           </div>
-          <p class="lead reveal" data-d="1"><span data-shop="open" hidden>Pide por WhatsApp y te lo llevamos a casa.</span><span data-shop="closed">Muy pronto, ADUGA directamente a casa.</span><span data-shop="soldout" hidden>Agotado. Volvemos muy pronto.</span></p>
+          <p class="lead reveal" data-d="1"><span data-shop="open" hidden>Pide por WhatsApp y te lo llevamos a casa.</span><span data-shop="closed">Muy pronto, ADUGA directamente a casa.</span><span data-shop="soldout" hidden>La próxima tanda llega <span data-restock>después de Reyes</span>.</span></p>
         </div>
 
         <div class="soon soon--out reveal" data-shop="soldout" hidden>
           <div class="soon__visual" aria-hidden="true">
-            <span class="soon__tag label">Agotado</span>
+            <span class="soon__tag label">Nueva tanda en camino</span>
             <div class="cans" data-cans="12"></div>
           </div>
           <div class="soon__body">
             <p class="eyebrow label">Lista de espera</p>
-            <h3 class="soon__title">Nos hemos quedado sin latas.</h3>
-            <p class="soon__text lead">Estamos preparando la próxima tanda. Déjanos tu email y te avisamos en cuanto ADUGA vuelva a estar disponible.</p>
+            <h3 class="soon__title">Volvemos <span data-restock>después de Reyes</span>.</h3>
+            <p class="soon__text lead">Nos hemos quedado sin latas, pero la próxima tanda ya está en camino. Déjanos tu email y te avisamos en cuanto llegue.</p>
             <form class="wait" id="waitForm" novalidate>
               <label class="vh" for="w-email">Tu email</label>
               <input id="w-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@email.com" required>
@@ -854,7 +854,7 @@
 
   <div class="draft" id="draft" hidden role="status"></div>
 
-  <script src="config.js?v=1797583849"></script>
+  <script src="config.js?v=1797584251"></script>
   <script>
   (function () {
     var C = window.ADUGA || {};
@@ -877,6 +877,7 @@
     var shopOpen = !soldOut && C.shopOpen === true;
     var shopState = soldOut ? 'soldout' : (shopOpen ? 'open' : 'closed');
     $$('[data-shop]').forEach(function (el) { el.hidden = el.getAttribute('data-shop').split(' ').indexOf(shopState) < 0; });
+    if (C.restock) $$('[data-restock]').forEach(function (el) { el.textContent = C.restock; });
     $$('[data-shop-label]').forEach(function (el) { var l = el.getAttribute('data-shop-label').split('|'); el.textContent = l[{ open: 0, closed: 1, soldout: 2 }[shopState]] || l[1]; });
     /* Pedidos directos mientras la tienda online está cerrada */
     var waN = (C.whatsapp || '').replace(/[^\d]/g, '');
@@ -1050,15 +1051,19 @@
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { wSay('is-error', 'Revisa tu email, parece que falta algo.'); return; }
         var wNum = (C.whatsapp || '').replace(/[^\d]/g, '');
         var wFallback = wNum ? ' Escríbenos por <a href="https://wa.me/' + wNum + '?text=' + encodeURIComponent('¡Hola! Avisadme cuando vuelva ADUGA. Mi email: ' + mail) + '" target="_blank" rel="noopener">WhatsApp</a> y te apuntamos.' : '';
-        if (!C.email) { wSay('is-error', 'No hemos podido apuntarte.' + wFallback); return; }
+        var sheet = /^https:\/\/script\.google\.com\//.test(C.waitlistUrl || '');
+        if (!sheet && !C.email) { wSay('is-error', 'No hemos podido apuntarte.' + wFallback); return; }
         wSend.disabled = true; wSay('', 'Apuntándote…');
-        fetch('https://formsubmit.co/ajax/' + C.email, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ email: mail, Lista: 'Lista de espera (vuelta de stock)', _subject: 'Lista de espera ADUGA: ' + mail, _template: 'table', _captcha: 'false' })
-        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        var req = sheet
+          ? fetch(C.waitlistUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: mail, source: 'web' }) })
+          : fetch('https://formsubmit.co/ajax/' + C.email, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ email: mail, Lista: 'Lista de espera (vuelta de stock)', _subject: 'Lista de espera ADUGA: ' + mail, _template: 'table', _captcha: 'false' })
+            });
+        req.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (res) {
-            if (res.ok && String(res.j.success) === 'true') {
+            if (res.ok && (res.j.ok === true || String(res.j.success) === 'true')) {
               wForm.reset();
               wSay('is-ok', '¡Apuntado! Te escribimos en cuanto vuelva ADUGA.');
             } else { throw new Error(res.j && res.j.message || 'error'); }

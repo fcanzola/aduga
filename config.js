@@ -23,6 +23,11 @@ window.ADUGA = {
      (cada email apuntado te llega al correo de contacto con el asunto
      "Lista de espera ADUGA"). Cuando vuelva el stock, ponlo en false. */
   soldOut: true,
+  /* Cuándo vuelve: se lee "Volvemos ___." y "La próxima tanda llega ___." */
+  restock: "después de Reyes",
+  /* URL del Apps Script de la hoja "ADUGA · Lista de espera" (Google Sheets).
+     Si está en null, los emails llegan por FormSubmit al correo de contacto. */
+  waitlistUrl: null,
 
   packs: {
     /* Precios con IVA incluido, 3 €/lata (ver doc "Pricing" del proyecto). */
