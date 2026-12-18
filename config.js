@@ -19,6 +19,11 @@ window.ADUGA = {
   shopOpen: true,
   orderMode: "whatsapp",
 
+  /* soldOut: true = AGOTADO. Oculta los packs y muestra la lista de espera
+     (cada email apuntado te llega al correo de contacto con el asunto
+     "Lista de espera ADUGA"). Cuando vuelva el stock, ponlo en false. */
+  soldOut: true,
+
   packs: {
     /* Precios con IVA incluido, 3 €/lata (ver doc "Pricing" del proyecto). */
     pack6: {

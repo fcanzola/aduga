@@ -362,6 +362,24 @@
     .soon__text { max-width: 36ch; }
     .soon__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
     .soon__note { color: rgba(13,42,31,.65); }
+    /* Agotado + lista de espera */
+    .soon--out .soon__visual .cans img { opacity: .16; filter: grayscale(1); }
+    .soon--out .soon__tag { font-size: 15px; padding: 10px 16px; }
+    .wait { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+    .wait input[type="email"] {
+      flex: 1 1 240px; min-height: 52px; padding: 0 22px;
+      font: inherit; font-size: 18px; color: var(--ink); background: transparent;
+      border: 1.5px solid var(--green); border-radius: 999px;
+    }
+    .wait input[type="email"]::placeholder { color: rgba(13,42,31,.5); }
+    .wait input[type="email"]:focus { outline: none; box-shadow: 0 0 0 3px var(--mint); }
+    .wait input:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 40px var(--paper) inset; }
+    .wait .btn[disabled] { opacity: .6; cursor: progress; transform: none; }
+    .wait__legal { font-size: 15px; color: rgba(13,42,31,.7); max-width: 46ch; }
+    .wait__legal a { color: inherit; }
+    .soon--out .form__status.is-ok { background: var(--mint); color: var(--green); }
+    @media (max-width: 560px) { .wait .btn { width: 100%; } }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .shop__legal { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(0,116,75,.25); }
     .shop__legal a { font-family: var(--display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
     @media (max-width: 899px) {
@@ -490,7 +508,7 @@
         <li><a href="#proceso">Nuestro proceso</a></li>
         <li><a href="#donde">Dónde encontrarnos</a></li>
         <li><a href="#contacto">Contacto</a></li>
-        <li><a class="nav__buy" href="#comprar" data-shop-label="Comprar|Tienda">Tienda</a></li>
+        <li><a class="nav__buy" href="#comprar" data-shop-label="Comprar|Tienda|Tienda">Tienda</a></li>
       </ul>
     </div>
   </header>
@@ -505,10 +523,11 @@
           <h1 class="display h-xl" id="hero-title">Una nueva forma de tomar <em>kéfir.</em></h1>
           <p class="hero__text lead">Kéfir de agua artesanal, naturalmente fermentado, con cultivos vivos y un sabor ligero, cítrico y refrescante.</p>
           <div class="hero__ctas">
-            <a class="btn btn--mint" href="#comprar" data-shop-open hidden>Comprar ADUGA <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost-mint" href="#aduga" data-shop-open hidden>Conoce ADUGA</a>
-            <a class="btn btn--mint" href="#aduga" data-shop-closed>Conoce ADUGA <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost-mint" href="#donde" data-shop-closed>Dónde encontrarnos</a>
+            <a class="btn btn--mint" href="#comprar" data-shop="open" hidden>Comprar ADUGA <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost-mint" href="#aduga" data-shop="open" hidden>Conoce ADUGA</a>
+            <a class="btn btn--mint" href="#aduga" data-shop="closed soldout">Conoce ADUGA <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost-mint" href="#donde" data-shop="closed">Dónde encontrarnos</a>
+            <a class="btn btn--ghost-mint" href="#comprar" data-shop="soldout" hidden>Avísame cuando vuelva</a>
           </div>
         </div>
         <div class="hero__media">
@@ -599,10 +618,31 @@
             <p class="eyebrow label reveal">Tienda</p>
             <h2 class="display h-lg reveal" id="shop-title">Para compartir. O no.</h2>
           </div>
-          <p class="lead reveal" data-d="1"><span data-shop-open hidden>Pide por WhatsApp y te lo llevamos a casa.</span><span data-shop-closed>Muy pronto, ADUGA directamente a casa.</span></p>
+          <p class="lead reveal" data-d="1"><span data-shop="open" hidden>Pide por WhatsApp y te lo llevamos a casa.</span><span data-shop="closed">Muy pronto, ADUGA directamente a casa.</span><span data-shop="soldout" hidden>Agotado. Volvemos muy pronto.</span></p>
         </div>
 
-        <div class="soon reveal" data-shop-closed>
+        <div class="soon soon--out reveal" data-shop="soldout" hidden>
+          <div class="soon__visual" aria-hidden="true">
+            <span class="soon__tag label">Agotado</span>
+            <div class="cans" data-cans="12"></div>
+          </div>
+          <div class="soon__body">
+            <p class="eyebrow label">Lista de espera</p>
+            <h3 class="soon__title">Nos hemos quedado sin latas.</h3>
+            <p class="soon__text lead">Estamos preparando la próxima tanda. Déjanos tu email y te avisamos en cuanto ADUGA vuelva a estar disponible.</p>
+            <form class="wait" id="waitForm" novalidate>
+              <label class="vh" for="w-email">Tu email</label>
+              <input id="w-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@email.com" required>
+              <input class="form__hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button class="btn" type="submit" id="waitSend">Avísame <span class="arrow" aria-hidden="true">→</span></button>
+              <p class="form__status" id="waitStatus" role="status" aria-live="polite"></p>
+            </form>
+            <p class="wait__legal">Solo usaremos tu email para avisarte cuando vuelva ADUGA. Más info en la <a href="legal.html#privacidad">política de privacidad</a>.</p>
+            <p class="soon__note label">Fermentar lleva su tiempo. Merece la pena esperar.</p>
+          </div>
+        </div>
+
+        <div class="soon reveal" data-shop="closed">
           <div class="soon__visual" aria-hidden="true">
             <span class="soon__tag label">Pedidos por WhatsApp</span>
             <div class="cans" data-cans="12"></div>
@@ -619,7 +659,7 @@
           </div>
         </div>
 
-        <div data-shop-open hidden>
+        <div data-shop="open" hidden>
         <div class="packs packs--3">
           <article class="pack pack--6 reveal" aria-labelledby="p6-name">
             <div class="pack__visual" aria-hidden="true">
@@ -715,12 +755,13 @@
           <h2 class="display h-lg reveal" id="find-title">ADUGA por Madrid.</h2>
           <div class="prose lead reveal" data-d="1">
             <p>Estamos empezando a llegar a nuevos rincones de Madrid.</p>
-            <p><span data-shop-open hidden>Descubre dónde puedes encontrarnos o pide tus latas directamente desde aquí.</span><span data-shop-closed>Descubre dónde puedes encontrarnos. ¿No te pilla cerca? Escríbenos y organizamos tu pedido.</span></p>
+            <p><span data-shop="open" hidden>Descubre dónde puedes encontrarnos o pide tus latas directamente desde aquí.</span><span data-shop="closed">Descubre dónde puedes encontrarnos. ¿No te pilla cerca? Escríbenos y organizamos tu pedido.</span><span data-shop="soldout" hidden>Descubre dónde puedes encontrarnos. ¿Prefieres tus latas en casa? Apúntate a la lista de espera y te avisamos en cuanto vuelvan.</span></p>
           </div>
           <ul class="stores" id="stores" hidden></ul>
           <div class="find__ctas reveal" data-d="2">
-            <a class="btn" href="#comprar" data-shop-open hidden>Comprar ADUGA <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="btn" data-order data-shop-closed href="#contacto" target="_blank" rel="noopener">Pedir por WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn" href="#comprar" data-shop="open" hidden>Comprar ADUGA <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn" data-order data-shop="closed" href="#contacto" target="_blank" rel="noopener">Pedir por WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn" href="#comprar" data-shop="soldout" hidden>Lista de espera <span class="arrow" aria-hidden="true">→</span></a>
             <a class="btn btn--ghost" href="#contacto">¿Tienes una tienda?</a>
           </div>
         </div>
@@ -776,7 +817,7 @@
         <div>
           <h4>Explora</h4>
           <ul>
-            <li><a href="#comprar" data-shop-label="Comprar|Tienda (muy pronto)">Tienda (muy pronto)</a></li>
+            <li><a href="#comprar" data-shop-label="Comprar|Tienda (muy pronto)|Lista de espera">Tienda (muy pronto)</a></li>
             <li><a href="#donde">Puntos de venta</a></li>
             <li><a href="#contacto">Contacto</a></li>
           </ul>
@@ -813,7 +854,7 @@
 
   <div class="draft" id="draft" hidden role="status"></div>
 
-  <script src="config.js?v=1795529986"></script>
+  <script src="config.js?v=1797583849"></script>
   <script>
   (function () {
     var C = window.ADUGA || {};
@@ -832,10 +873,11 @@
     });
 
     /* ---------- Tienda abierta / cerrada ---------- */
-    var shopOpen = C.shopOpen === true;
-    $$('[data-shop-open]').forEach(function (el) { el.hidden = !shopOpen; });
-    $$('[data-shop-closed]').forEach(function (el) { el.hidden = shopOpen; });
-    $$('[data-shop-label]').forEach(function (el) { var l = el.getAttribute('data-shop-label').split('|'); el.textContent = shopOpen ? l[0] : l[1]; });
+    var soldOut = C.soldOut === true;
+    var shopOpen = !soldOut && C.shopOpen === true;
+    var shopState = soldOut ? 'soldout' : (shopOpen ? 'open' : 'closed');
+    $$('[data-shop]').forEach(function (el) { el.hidden = el.getAttribute('data-shop').split(' ').indexOf(shopState) < 0; });
+    $$('[data-shop-label]').forEach(function (el) { var l = el.getAttribute('data-shop-label').split('|'); el.textContent = l[{ open: 0, closed: 1, soldout: 2 }[shopState]] || l[1]; });
     /* Pedidos directos mientras la tienda online está cerrada */
     var waN = (C.whatsapp || '').replace(/[^\d]/g, '');
     var orderMsg = '¡Hola! Me gustaría hacer un pedido de ADUGA.';
@@ -995,6 +1037,36 @@
         .catch(function (err) { if (window.console) console.warn('Formulario B2B:', err && err.message); say('is-error', 'No hemos podido enviar el mensaje.' + fallback); })
         .finally(function () { send.disabled = false; send.removeAttribute('aria-busy'); });
     });
+
+    /* ---------- Lista de espera (agotado) → email a ADUGA vía FormSubmit ---------- */
+    var wForm = $('#waitForm');
+    if (wForm && soldOut) {
+      var wStatus = $('#waitStatus'), wSend = $('#waitSend');
+      var wSay = function (cls, html) { wStatus.className = 'form__status ' + cls; wStatus.innerHTML = html; };
+      wForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (wForm.elements._honey.value) return;
+        var mail = (wForm.elements.email.value || '').trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { wSay('is-error', 'Revisa tu email, parece que falta algo.'); return; }
+        var wNum = (C.whatsapp || '').replace(/[^\d]/g, '');
+        var wFallback = wNum ? ' Escríbenos por <a href="https://wa.me/' + wNum + '?text=' + encodeURIComponent('¡Hola! Avisadme cuando vuelva ADUGA. Mi email: ' + mail) + '" target="_blank" rel="noopener">WhatsApp</a> y te apuntamos.' : '';
+        if (!C.email) { wSay('is-error', 'No hemos podido apuntarte.' + wFallback); return; }
+        wSend.disabled = true; wSay('', 'Apuntándote…');
+        fetch('https://formsubmit.co/ajax/' + C.email, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email: mail, Lista: 'Lista de espera (vuelta de stock)', _subject: 'Lista de espera ADUGA: ' + mail, _template: 'table', _captcha: 'false' })
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (res.ok && String(res.j.success) === 'true') {
+              wForm.reset();
+              wSay('is-ok', '¡Apuntado! Te escribimos en cuanto vuelva ADUGA.');
+            } else { throw new Error(res.j && res.j.message || 'error'); }
+          })
+          .catch(function (err) { if (window.console) console.warn('Lista de espera:', err && err.message); wSay('is-error', 'No hemos podido apuntarte.' + wFallback); })
+          .finally(function () { wSend.disabled = false; });
+      });
+    }
 
     $('#year').textContent = new Date().getFullYear();
   })();
